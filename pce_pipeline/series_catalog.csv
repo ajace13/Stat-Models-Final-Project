@@ -1,0 +1,74 @@
+feature,series_id,group,transform,lag,nsa,description
+retail_gasoline,GASREGW,energy,pct,0,1,EIA weekly retail regular gasoline price
+retail_diesel,GASDESW,energy,pct,0,1,EIA weekly retail diesel price
+wti_oil,DCOILWTICO,energy,pct,0,1,WTI crude oil spot price (daily)
+brent_oil,DCOILBRENTEU,energy,pct,0,1,Brent crude oil spot price (daily)
+gasoline_spot_ny,DGASNYH,energy,pct,0,1,NY Harbor conventional gasoline spot price (daily)
+heating_oil_spot,DHOILNYH,energy,pct,0,1,NY Harbor No. 2 heating oil spot price (daily)
+jet_fuel_spot,DJFUELUSGULF,energy,pct,0,1,Gulf Coast kerosene jet fuel spot price (daily)
+henry_hub_gas,DHHNGSP,energy,pct,0,1,Henry Hub natural gas spot price (daily)
+cpi_gasoline,CUSR0000SETB01,energy,pct,1,0,CPI gasoline (all types)
+cpi_electricity,CUSR0000SEHF01,energy,pct,1,0,CPI electricity
+cpi_utility_gas,CUSR0000SEHF02,energy,pct,1,0,CPI utility (piped) gas service
+cpi_food_at_home,CUSR0000SAF11,food,pct,1,0,CPI food at home
+ppi_consumer_foods,WPSFD4111,food,pct,1,0,PPI finished consumer foods
+ppi_farm_products,WPU01,food,pct,1,1,PPI farm products
+cpi_core_goods,CUSR0000SACL1E,core_goods,pct,1,0,CPI commodities less food and energy
+cpi_new_vehicles,CUSR0000SETA01,core_goods,pct,1,0,CPI new vehicles
+cpi_used_cars,CUSR0000SETA02,core_goods,pct,1,0,CPI used cars and trucks
+cpi_household_furnishings,CUSR0000SAH3,core_goods,pct,1,0,CPI household furnishings and operations
+cpi_apparel,CPIAPPSL,core_goods,pct,1,0,CPI apparel
+cpi_medical_goods,CUSR0000SAM1,core_goods,pct,1,0,CPI medical care commodities (prescription drug proxy)
+cpi_alcohol,CUSR0000SAF116,core_goods,pct,1,0,CPI alcoholic beverages
+cpi_tobacco,CUSR0000SEGA,core_goods,pct,1,0,CPI tobacco and smoking products
+ppi_core_consumer_goods,WPSFD4131,core_goods,pct,1,0,PPI finished consumer goods less food and energy
+import_px_all,IR,core_goods,pct,1,1,Import price index: all commodities
+import_px_ex_petroleum,IREXPET,core_goods,pct,1,1,Import price index: all imports excluding petroleum
+import_px_consumer_goods,IR4,core_goods,pct,1,1,Import price index: consumer goods excluding autos
+usd_broad_index,DTWEXBGS,core_goods,pct,0,0,Nominal broad US dollar index (daily)
+cpi_rent,CUSR0000SEHA,housing,pct,1,0,CPI rent of primary residence
+cpi_oer,CUSR0000SEHC,housing,pct,1,0,CPI owners' equivalent rent
+cpi_lodging,CUSR0000SEHB,services,pct,1,0,CPI lodging away from home
+cpi_services_less_energy,CUSR0000SASLE,services,pct,1,0,CPI services less energy services
+cpi_medical_services,CUSR0000SAM2,services,pct,1,0,CPI medical care services
+cpi_transport_services,CUSR0000SAS4,services,pct,1,0,CPI transportation services
+cpi_airline_fares,CUSR0000SETG01,services,pct,1,0,CPI airline fares
+cpi_vehicle_repair,CUSR0000SETD,services,pct,1,0,CPI motor vehicle maintenance and repair
+cpi_food_away,CUSR0000SEFV,services,pct,1,0,CPI food away from home
+cpi_tuition,CUSR0000SEEB,services,pct,1,0,CPI tuition and child care
+cpi_personal_care,CUSR0000SAG1,services,pct,1,0,CPI personal care
+cpi_recreation,CPIRECSL,services,pct,1,0,CPI recreation
+ppi_hospitals,PCU622622,services,pct,1,1,PPI hospitals
+ppi_physicians,PCU621111621111,services,pct,1,1,PPI offices of physicians
+ppi_airline_passenger,PCU481111481111,services,pct,1,1,PPI scheduled passenger air transportation
+ppi_auto_insurance,PCU5241265241261,services,pct,1,1,PPI private passenger auto insurance
+ahe_private,CES0500000003,services,pct,1,0,Average hourly earnings: total private
+ahe_leisure_hospitality,CES7000000003,services,pct,1,0,Average hourly earnings: leisure and hospitality
+nasdaq_composite,NASDAQCOM,services,pct,0,0,NASDAQ Composite (daily; financial-services fees)
+cpi_headline,CPIAUCSL,underlying,pct,1,0,CPI all items
+cpi_core,CPILFESL,underlying,pct,1,0,CPI less food and energy
+sticky_cpi,STICKCPIM157SFRBATL,underlying,level,1,0,Atlanta Fed sticky-price CPI (monthly % change)
+median_cpi,MEDCPIM158SFRBCLE,underlying,level,1,0,Cleveland Fed median CPI (annualized monthly % change)
+trimmed_mean_cpi,TRMMEANCPIM158SFRBCLE,underlying,level,1,0,Cleveland Fed 16% trimmed-mean CPI (annualized monthly % change)
+ppi_all_commodities,PPIACO,underlying,pct,1,1,PPI all commodities
+breakeven_5y,T5YIE,expectations,level,0,0,5-year breakeven inflation rate (daily)
+breakeven_5y_change,T5YIE,expectations,diff,0,0,Monthly change in the 5-year breakeven rate
+forward_5y5y,T5YIFR,expectations,level,0,0,5-year 5-year forward inflation expectation (daily)
+cleveland_exp_infl_1y,EXPINF1YR,expectations,level,0,0,Cleveland Fed 1-year expected inflation
+umich_infl_exp,MICH,expectations,level,1,0,University of Michigan 1-year inflation expectation
+philly_prices_paid,PPCDFSA066MSFRBPHI,expectations,level,0,0,Philadelphia Fed manufacturing survey: prices paid diffusion index
+philly_prices_received,PRCDFSA066MSFRBPHI,expectations,level,0,0,Philadelphia Fed manufacturing survey: prices received diffusion index
+empire_prices_paid,PPCDISA066MSFRBNY,expectations,level,0,0,NY Fed Empire State survey: prices paid diffusion index
+empire_prices_received,PRCDISA066MSFRBNY,expectations,level,0,0,NY Fed Empire State survey: prices received diffusion index
+unemployment,UNRATE,activity,level,1,0,Unemployment rate
+payrolls,PAYEMS,activity,pct,1,0,Nonfarm payroll employment
+ind_production,INDPRO,activity,pct,1,0,Industrial production index
+retail_sales,RSAFS,activity,pct,1,0,Retail and food services sales
+m2,M2SL,activity,pct,2,0,M2 money stock (released about four weeks after the month ends)
+jobless_claims,ICSA,activity,pct,0,0,Initial jobless claims (weekly)
+job_openings,JTSJOL,activity,pct,2,0,JOLTS job openings
+consumer_sentiment,UMCSENT,activity,level,1,0,University of Michigan consumer sentiment
+fed_funds_change,DFF,rates,diff,0,0,Monthly change in the effective federal funds rate (daily)
+treasury_2y_change,DGS2,rates,diff,0,0,Monthly change in the 2-year Treasury yield (daily)
+treasury_10y_change,DGS10,rates,diff,0,0,Monthly change in the 10-year Treasury yield (daily)
+mortgage_30y_change,MORTGAGE30US,rates,diff,0,0,Monthly change in the 30-year mortgage rate (weekly)

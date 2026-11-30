@@ -1,0 +1,15 @@
+feature,series_id,group,transform,lag,nsa,description
+cpi_energy,CPIENGSL,energy,pct,1,0,CPI energy
+cpi_energy_commodities,CUSR0000SACE,energy,pct,1,0,CPI energy commodities
+gasoline_all_grades,GASALLW,energy,pct,0,1,EIA weekly retail gasoline price: all grades
+ppi_gasoline,WPU0571,energy,pct,1,1,PPI gasoline
+cpi_food,CPIUFDSL,food,pct,1,0,CPI food
+cpi_shelter,CUSR0000SAH1,housing,pct,1,0,CPI shelter
+cpi_services,CUSR0000SAS,services,pct,1,0,CPI services
+cpi_medical_care,CPIMEDSL,services,pct,1,0,CPI medical care
+cpi_durables,CUSR0000SAD,core_goods,pct,1,0,CPI durables
+cpi_nondurables,CUSR0000SAN,core_goods,pct,1,0,CPI nondurables
+ppi_final_goods,WPSFD49207,underlying,pct,1,0,PPI finished goods
+sticky_cpi_ex_food_energy_yoy,CORESTICKM159SFRBATL,underlying,level,1,0,Atlanta Fed sticky-price CPI less food and energy (12-month % change)
+breakeven_10y,T10YIE,expectations,level,0,0,10-year breakeven inflation rate (daily)
+vix,VIXCLS,rates,level,0,0,CBOE volatility index (daily)

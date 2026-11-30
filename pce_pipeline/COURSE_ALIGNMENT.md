@@ -1,5 +1,7 @@
 # How the project lines up with the lectures
 
+> **Status, 2026-11-30.** Two decisions have been made since this file was written: **Model A is the headline** (gasoline seasonally adjusted beforehand) with Model B as the sensitivity check, and the model has **6 features**, which settles the open decision in section 5 (5 and 6 are tied on the backtest). The numbers in the body are from the 2026-11-20 run (PCE published through September 2026, 5 features). The current numbers are in section 8 of `PCE_features_pipeline_final.ipynb` and in `outputs/`; they differ in the third decimal. Refresh this file after the final run. `MODEL_COMPARISON.md` and `PCE_pipeline_model_B.ipynb` are now in `../archive/pipeline_2026-11-20/`.
+
 Checked on 2026-11-20 against the slides for Weeks 1 to 8 (Week 9, Gamma Regression, has not been held yet). The numbers below come from sections 7 and 8 of `PCE_pipeline.ipynb`, run the same day with PCE published through September 2026. The few that come from a one-off check outside the notebook are marked as such.
 
 ## The short version

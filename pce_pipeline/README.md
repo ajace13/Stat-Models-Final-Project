@@ -1,43 +1,59 @@
 # PCE forecast pipeline
 
-One clean pass from data to forecast for headline PCE inflation (November 2026).
+Forecast of headline PCE inflation for November 2026, month over month and year over year.
 
-## Run it
-Open `PCE_pipeline.ipynb` and run all cells (about one minute). It needs `pandas`, `numpy`, `statsmodels`, `matplotlib` and `requests`. No API key: data comes from FRED's public CSV endpoint.
+## Start here
+**`PCE_features_pipeline_final.ipynb`** is the short, current notebook: collect the data, build the features, choose the feature set, test it against alternatives, and forecast. Run all cells (about two minutes). It needs `pandas`, `numpy`, `statsmodels`, `scipy`, `matplotlib` and `requests`. No API key: data comes from FRED's public CSV endpoint.
 
-Re-run it twice more before presenting:
-1. After BEA publishes October PCE (November 25, 2026). The October nowcast step then disappears on its own.
-2. On or after December 1, when every November market reading is in. The forecast status switches from PRELIMINARY to FINAL.
+Re-run it once more on or after December 1, when the last November gasoline reading is in. The forecast status then switches from PRELIMINARY to FINAL. Update section 8 of the notebook (the written conclusions) with the new numbers.
+
+## Current result (run of 2026-11-30, preliminary)
+| | Model A (headline) | Model B (sensitivity check) |
+|---|---|---|
+| Seasonality handled by | Seasonally adjusting gasoline beforehand | Calendar month as a categorical predictor |
+| Features | 6: retail gasoline, 5-year breakeven, trimmed-mean CPI, dollar index, PPI airline passenger services, CPI airline fares | 5: the first four plus leisure and hospitality hourly earnings |
+| Backtest MAE (104 months) | 0.077 pp | 0.077 pp |
+| November 2026, month over month | +0.08% | +0.03% |
+| November 2026, year over year | 3.72% | 3.67% |
+| 80% of past misses, yearly rate | 3.61% to 3.82% | 3.57% to 3.77% |
+
+The best naive benchmark has a backtest MAE of 0.139 pp. PCE is published through October 2026 (+0.32% month over month, 3.84% year over year).
 
 ## Files
 | File | What it is |
 |---|---|
-| `series_catalog.csv` | The single list of predictors. One row each: FRED id, driver group, transform, lag, and whether it is not seasonally adjusted. Edit this to add or remove data. |
-| `pce_pipeline.py` | The functions: collect, build features, select, backtest, forecast. |
-| `PCE_pipeline.ipynb` | Runs the functions in order and shows the results. Section 6 holds the tests behind each decision: metric choice (6.1), R² (6.2), error shape (6.3), selection rules (6.4), significance (6.5) and multicollinearity (6.6). Section 7 repeats the key checks with lecture tools only. Section 8 tests other lecture methods (calendar month as a categorical predictor, gamma with Deviance-test selection, logistic, best subset with AIC, interactions). |
-| `PCE_pipeline_model_B.ipynb` | The same pipeline with `SEASONALITY = "month"`: calendar month as a categorical predictor, 4 features. Saves to `outputs_model_B/`. |
-| `MODEL_COMPARISON.md` | Model A (`PCE_pipeline.ipynb`) and Model B side by side: forecasts, backtest error, diagnostics and the case for each. |
-| `DECISIONS.md` | The written defense of each statistical choice (target, test metric, validation, feature selection, model size, model family), with the numbers behind it. |
-| `COURSE_ALIGNMENT.md` | Every technique mapped to the lecture it comes from, the tools that are not in the slides, and the open decision on the final model. |
-| `data/raw/` | One cached CSV per FRED series (created on first run). |
-| `outputs/` | `model_table.csv` (target plus every candidate), `selection_path.csv`, `backtest_scores.csv`, `final_model_coefficients.csv`, `forecast.csv`, `selection_rule_backtest.csv`, `model_comparisons.csv`, `collinearity_by_stage.csv`, `lecture_rule_models.csv`, `normality_checks.csv`, `influential_months.csv`, `seasonality_variants.csv`, `logistic_coefficients.csv`. |
+| `PCE_features_pipeline_final.ipynb` | The pipeline and the feature decision. Section 4 runs the feature-set trials; section 8 is the written conclusion. |
+| `pce_pipeline.py` | The functions: collect, build features, select, backtest, forecast, and the diagnostics. |
+| `series_catalog.csv` | The candidate predictors (73). One row each: FRED id, driver group, transform, lag, and whether it is not seasonally adjusted. Edit this to add or remove data. |
+| `series_catalog_extra.csv` | 14 more FRED series that were tested and not adopted (section 4, trial D). |
+| `PCE_pipeline.ipynb` | The long diagnostics notebook for the same headline model: test-metric choice, selection rules, collinearity, lecture-only checks (normality, influence, SWEEP), gamma and logistic models, interactions. |
+| `DECISIONS.md` | Written defense of each statistical choice. Its numbers are from the 2026-11-20 run; see the status note at the top. |
+| `COURSE_ALIGNMENT.md` | Every technique mapped to the lecture it comes from. Same status note. |
+| `data/raw/` | One cached CSV per FRED series, refreshed on every run. |
+| `outputs/` | Written by the final notebook (see below). `outputs/checks/` is written by `PCE_pipeline.ipynb`. |
 
-## Settings that choose the final model
-In the Settings cell of the notebook:
-- `SIZE_RULE`: `"backtest"` (size with the best out-of-sample error) or `"lecture"` (stop forward selection at the Week 3 entry threshold, `ENTRY_THRESHOLD`, default 0.05).
-- `SEASONALITY`: `"adjust"` (seasonally adjust unadjusted predictors beforehand) or `"month"` (leave them as published and put calendar month into every model as a categorical predictor).
-
-The defaults (`"backtest"`, `"adjust"`) are the model described in `DECISIONS.md`. Section 8.1 of the notebook shows all four combinations.
+### `outputs/`
+| File | Contents |
+|---|---|
+| `final_model_table.csv` | Target, the 2020–22 indicator and the six final features for every month, plus the November row with the target empty. **Use this to fit other model types.** |
+| `candidate_table.csv` | The same table with all 73 candidates. |
+| `final_features.csv` | Coefficients, p-values, VIF and Shapley share for the final features. |
+| `selection_path.csv` | The forward-selection path (20 steps). |
+| `backtest_scores_by_size.csv` | Out-of-sample error for every model size from 1 to 20, plus the naive benchmarks. |
+| `feature_set_trials.csv` | Every competing feature set and selection rule, scored on the same backtest. |
+| `model_a_vs_b.csv`, `forecast.csv` | The side-by-side comparison and the forecast with its ranges. |
 
 ## Method in five steps
 1. **Collect** 72 FRED series (73 candidate predictors) plus the PCE price index.
-2. **Build** each predictor with the lag we will really have in early December: lag 0 for daily and weekly series and regional Fed price surveys, lag 1 for CPI, PPI, import prices and jobs data, lag 2 for JOLTS and M2. Not-seasonally-adjusted series are adjusted only when they test seasonal.
+2. **Build** each predictor with the lag we will really have in early December: lag 0 for daily and weekly series and regional Fed price surveys, lag 1 for CPI, PPI, import prices and jobs data, lag 2 for JOLTS and M2. Series published without seasonal adjustment are adjusted only when they test seasonal.
 3. **Select**: drop near-duplicates (|corr| > 0.90), then forward selection by partial F.
-4. **Backtest** (expanding window, 2018 on) with the selection re-run at the start of every year, scoring every model size from 1 to 20. The size is the smallest within 0.002 pp of the best MAE.
-5. **Forecast** each unpublished month, chain to the year-over-year rate, and build intervals from the backtest errors.
+4. **Backtest** (expanding window, 2018 on) with the selection re-run at the start of every year, scoring every model size from 1 to 20. The size is the one between 4 and 8 with the lowest MAE.
+5. **Forecast** November's monthly change, chain it onto the published index for the yearly rate, and report the range of past misses.
 
-## How this relates to the older notebooks
-- `exploring_PCE.ipynb` is still the place for the five driver-group targets and the exploratory charts.
-- `PCE_analysis.ipynb` is superseded for feature selection. Its M1, M4, M5, M6 and M7 sets were built on `features_full.csv`, whose lags are one month staler than necessary; this pipeline rebuilds every series from FRED with the right lag and uses one selection procedure instead of sixteen model variants.
-- Not rebuilt here yet: the per-group (Option A) models.
-- Section 7.5 of the notebook refits the final model with the course's `Regression.py` if it finds the file in this folder, the folder above, or `../../SMDS Code/`.
+## Decisions made (2026-11-30)
+- **Model A is the headline, Model B the sensitivity check.**
+- **Six features.** Five and six are tied on the backtest; seven and eight are measurably worse.
+- **No extra data adopted.** A wider pool of 88 candidates and several sets chosen on economics were tested; none improved on the chosen set.
+
+## Older material
+`../archive/` holds the superseded notebooks and the 2026-11-20 run (the separate Model B notebook, both output folders and `MODEL_COMPARISON.md`). `../exploring_PCE.ipynb` is still the place for the five driver-group targets and the exploratory charts.

@@ -1,0 +1,8 @@
+,Model A (headline),Model B (sensitivity)
+seasonality,gasoline adjusted beforehand,calendar-month indicators
+n_features,6,5
+mae,0.0767,0.077
+rmse,0.0977,0.0965
+mae_ex_covid,0.0609,0.0606
+bias_ex_covid,0.0088,0.0089
+mae_november,0.091,0.063

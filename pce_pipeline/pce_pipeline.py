@@ -24,6 +24,7 @@ from statsmodels.stats.outliers_influence import variance_inflation_factor
 
 PIPELINE_DIR = Path(__file__).resolve().parent
 CATALOG_PATH = PIPELINE_DIR / "series_catalog.csv"
+EXTRA_CATALOG_PATH = PIPELINE_DIR / "series_catalog_extra.csv"  # candidates that were tested and not adopted
 RAW_DIR = PIPELINE_DIR / "data" / "raw"
 FRED_CSV_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv"  # public CSV endpoint, no API key needed
 
@@ -44,10 +45,10 @@ MIN_CANDIDATE_COVERAGE = 0.97  # share of target months a candidate must cover t
 # ----------------------------------------------------------------------------------------------------------------------
 # 1. Collect
 # ----------------------------------------------------------------------------------------------------------------------
-def load_catalog() -> pd.DataFrame:
-    """Read series_catalog.csv; one row per candidate predictor."""
-    catalog = pd.read_csv(CATALOG_PATH)
-    assert catalog["feature"].is_unique, "feature names in series_catalog.csv must be unique"
+def load_catalog(path: Path = CATALOG_PATH) -> pd.DataFrame:
+    """Read a series catalog (default series_catalog.csv); one row per candidate predictor."""
+    catalog = pd.read_csv(path)
+    assert catalog["feature"].is_unique, f"feature names in {path.name} must be unique"
     return catalog
 
 
@@ -60,25 +61,33 @@ def download_series(series_id: str) -> pd.Series:
     return pd.Series(pd.to_numeric(frame[series_id], errors="coerce").to_numpy(), index=pd.to_datetime(frame["date"]).rename("date"), name=series_id)
 
 
+def load_series(series_id: str, refresh: bool = True) -> tuple[pd.Series, str]:
+    """One FRED series through the cache in data/raw/<ID>.csv, plus where it came from.
+
+    refresh=True re-downloads; if the download fails the cached copy is used and the source string says so.
+    """
+    RAW_DIR.mkdir(parents=True, exist_ok=True)
+    cache_path = RAW_DIR / f"{series_id}.csv"
+    source = "cache"
+    if refresh or not cache_path.exists():
+        try:
+            download_series(series_id).to_csv(cache_path)
+            source = "downloaded"
+        except Exception as error:  # network problem: fall back to the cache if there is one
+            if not cache_path.exists():
+                raise RuntimeError(f"Could not download {series_id} and no cached copy exists") from error
+            source = f"cache (download failed: {type(error).__name__})"
+    return pd.read_csv(cache_path, index_col="date", parse_dates=True)[series_id], source
+
+
 def collect(catalog: pd.DataFrame, refresh: bool = True) -> tuple[dict[str, pd.Series], pd.DataFrame]:
     """Download the target and every catalog series, cache each to data/raw/<ID>.csv, and report coverage.
 
     refresh=True re-downloads everything; if a download fails the cached copy is used and flagged in the report.
     """
-    RAW_DIR.mkdir(parents=True, exist_ok=True)
     raw, report = {}, []
     for series_id in [TARGET_SERIES] + sorted(set(catalog["series_id"])):
-        cache_path = RAW_DIR / f"{series_id}.csv"
-        source = "cache"
-        if refresh or not cache_path.exists():
-            try:
-                download_series(series_id).to_csv(cache_path)
-                source = "downloaded"
-            except Exception as error:  # network problem: fall back to the cache if there is one
-                if not cache_path.exists():
-                    raise RuntimeError(f"Could not download {series_id} and no cached copy exists") from error
-                source = f"cache (download failed: {type(error).__name__})"
-        series = pd.read_csv(cache_path, index_col="date", parse_dates=True)[series_id]
+        series, source = load_series(series_id, refresh)
         raw[series_id] = series
         valid = series.dropna()
         report.append({"series_id": series_id, "source": source, "first_obs": valid.index.min().date(), "last_obs": valid.index.max().date(), "n_obs": len(valid)})
@@ -139,6 +148,25 @@ def build_features(catalog: pd.DataFrame, raw: dict[str, pd.Series], sample_star
             values = adjusted if use_adjusted else values
         features[row.feature] = values
     return pd.DataFrame(features), pd.DataFrame(seasonal_log).set_index("feature")
+
+
+ENERGY_SPENDING_SERIES, TOTAL_SPENDING_SERIES = "DNRGRC1M027SBEA", "PCE"  # nominal PCE: energy goods and services, total
+
+
+def gasoline_times_energy_share(features: pd.DataFrame, refresh: bool = True) -> tuple[pd.Series, dict]:
+    """Engineered candidate: gasoline's % change x energy's share of consumer spending in the previous month.
+
+    Headline PCE is a spending-weighted average, so a given move in gasoline matters more when energy is a larger share of
+    spending (the share ranged from about 3% to 7% since 2007). The previous month's share is used because the forecast
+    month's spending is not published yet. Scaled by 100 so the coefficient is near the plain gasoline one divided by the
+    average share. Returns the series and a catalog row for it (lag 0, like gasoline itself).
+    """
+    energy, total = (to_monthly(load_series(series_id, refresh)[0]) for series_id in (ENERGY_SPENDING_SERIES, TOTAL_SPENDING_SERIES))
+    share = (energy / total).asfreq("MS").reindex(features.index).shift(1)
+    values = (features["retail_gasoline"] * share * 100).rename("gasoline_x_energy_share")
+    row = {"feature": values.name, "series_id": "GASREGW", "group": "energy", "transform": "level", "lag": 0, "nsa": 0,
+           "description": "Retail gasoline % change x energy share of consumer spending in the previous month"}
+    return values, row
 
 
 def build_model_table(catalog: pd.DataFrame, features: pd.DataFrame, target: pd.Series, info_set: str, sample_start: pd.Timestamp, end_month: pd.Timestamp, calendar_month: bool = False) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -299,6 +327,22 @@ def nested_backtest(table: pd.DataFrame, candidates: list[str], start: pd.Timest
         ordered = path_by_year[month.year]["added"].tolist()
         forecasts[month] = {k: predict_month(scored, ordered[:k], month) for k in range(1, len(ordered) + 1)}
     return pd.DataFrame(forecasts).T, path_by_year
+
+
+def fixed_set_backtest(table: pd.DataFrame, predictors: list[str], start: pd.Timestamp = BACKTEST_START) -> pd.Series:
+    """Expanding-window backtest of one fixed feature set: coefficients are refit every month, the features never change.
+
+    Use it for sets chosen on economics beforehand. A set picked after looking at the data is not penalised for that
+    choice here, so compare such a set with the nested backtest (selection inside the loop), not with this.
+    """
+    scored = table.loc[table[TARGET].notna()]
+    return pd.Series({month: predict_month(scored, predictors, month) for month in scored.index[scored.index >= start]})
+
+
+def candidate_groups(catalog: pd.DataFrame, candidates: list[str]) -> pd.Series:
+    """Catalog driver group of each candidate column (column names are <feature>_L<lag>)."""
+    group = catalog.set_index("feature")["group"]
+    return pd.Series({column: group[column.rsplit("_L", 1)[0]] for column in candidates})
 
 
 def benchmark_forecasts(target: pd.Series, months: pd.DatetimeIndex) -> pd.DataFrame:

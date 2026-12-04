@@ -1,0 +1,33 @@
+kind,check,Aidan,this run,status,note
+data,catalog rows / FRED series,73 / 72,73 / 72,MATCH,all 72 series must download
+data,"features frame (rows, columns)","(1367, 73)","(1367, 73)",MATCH,needs full histories back to 1913 (farm PPI)
+data,"candidate_table (rows, columns)","(236, 75)","(236, 75)",MATCH,235 training months + forecast month; target + indicator + 73 predictors
+data,months dropped (missing predictor),"2025-11, 2025-12","2025-11, 2025-12",MATCH,
+data,series that tested seasonal and were adjusted,"retail_gasoline, ppi_hospitals","retail_gasoline, ppi_hospitals",MATCH,
+data,seasonal tests: raw and adjusted p for his 17 series,17 of 17,17 of 17,MATCH,to 3 decimals
+data,near-duplicates removed (|corr| > 0.90),"cpi_rent_L1, cpi_services_less_energy_L1, empire_prices_paid_L0, heating_oil_spot_L0, wti_oil_L0","cpi_rent_L1, cpi_services_less_energy_L1, empire_prices_paid_L0, heating_oil_spot_L0, wti_oil_L0",MATCH,"same five, same partner kept"
+data,forward path step 1,retail_gasoline_L0  R2 0.6883  BIC -293.51,retail_gasoline_L0  R2 0.6883  BIC -293.51,MATCH,depends on every value of every predictor
+data,forward path step 2,breakeven_5y_L0  R2 0.8384  BIC -442.37,breakeven_5y_L0  R2 0.8384  BIC -442.37,MATCH,
+data,forward path step 3,trimmed_mean_cpi_L1  R2 0.8462  BIC -448.63,trimmed_mean_cpi_L1  R2 0.8462  BIC -448.63,MATCH,
+data,forward path step 4,usd_broad_index_L0  R2 0.8563  BIC -459.04,usd_broad_index_L0  R2 0.8563  BIC -459.04,MATCH,
+data,forward path step 5,ppi_airline_passenger_L1  R2 0.8600  BIC -459.72,ppi_airline_passenger_L1  R2 0.8600  BIC -459.72,MATCH,
+data,forward path step 6,cpi_airline_fares_L1  R2 0.8647  BIC -462.27,cpi_airline_fares_L1  R2 0.8647  BIC -462.27,MATCH,
+data,forward path step 7,ppi_farm_products_L1  R2 0.8672  BIC -461.33,ppi_farm_products_L1  R2 0.8672  BIC -461.33,MATCH,
+data,forward path step 8,cpi_tuition_L1  R2 0.8694  BIC -459.64,cpi_tuition_L1  R2 0.8694  BIC -459.64,MATCH,
+data,forward path step 9,forward_5y5y_L0  R2 0.8730  BIC -460.86,forward_5y5y_L0  R2 0.8730  BIC -460.86,MATCH,
+data,forward path step 10,cpi_vehicle_repair_L1  R2 0.8747  BIC -458.51,cpi_vehicle_repair_L1  R2 0.8747  BIC -458.51,MATCH,
+data,forward path step 11,jet_fuel_spot_L0  R2 0.8762  BIC -455.97,jet_fuel_spot_L0  R2 0.8762  BIC -455.97,MATCH,
+data,forward path step 12,cpi_new_vehicles_L1  R2 0.8774  BIC -452.71,cpi_new_vehicles_L1  R2 0.8774  BIC -452.71,MATCH,
+data,six-feature model: R-Square / adjusted,0.865 / 0.860,0.865 / 0.860,MATCH,
+data,six-feature model: retail_gasoline_L0,"coef +0.0223, VIF 1.29, Shapley 51.9%","coef +0.0223, VIF 1.29, Shapley 51.9%",MATCH,
+data,six-feature model: breakeven_5y_L0,"coef +0.1332, VIF 2.01, Shapley 26.8%","coef +0.1332, VIF 2.01, Shapley 26.8%",MATCH,
+data,six-feature model: trimmed_mean_cpi_L1,"coef +0.0203, VIF 1.71, Shapley 8.3%","coef +0.0203, VIF 1.71, Shapley 8.3%",MATCH,
+data,six-feature model: usd_broad_index_L0,"coef -0.0182, VIF 1.14, Shapley 6.5%","coef -0.0182, VIF 1.14, Shapley 6.5%",MATCH,
+data,six-feature model: ppi_airline_passenger_L1,"coef -0.0051, VIF 1.16, Shapley 0.7%","coef -0.0051, VIF 1.16, Shapley 0.7%",MATCH,
+data,six-feature model: cpi_airline_fares_L1,"coef +0.0057, VIF 1.29, Shapley 5.8%","coef +0.0057, VIF 1.29, Shapley 5.8%",MATCH,
+data,November value of trimmed_mean_cpi_L1,4.5189,4.5189,MATCH,published monthly data; FRED revisions can move it slightly
+data,November value of ppi_airline_passenger_L1,4.2726,4.2726,MATCH,published monthly data; FRED revisions can move it slightly
+data,November value of cpi_airline_fares_L1,0.4058,0.4058,MATCH,published monthly data; FRED revisions can move it slightly
+pull date,November value of retail_gasoline_L0,-6.611,-8.4384,DIFFERS,month-to-date average on the day of the pull (his readings ended around Nov 23)
+pull date,November value of breakeven_5y_L0,2.2461,2.2421,MATCH,month-to-date average on the day of the pull (his readings ended around Nov 23)
+pull date,November value of usd_broad_index_L0,0.7039,1.0148,DIFFERS,month-to-date average on the day of the pull (his readings ended around Nov 23)

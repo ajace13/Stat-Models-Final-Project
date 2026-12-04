@@ -1,0 +1,6 @@
+dropped,kept_instead,pair_corr
+wti_oil_L0,brent_oil_L0,0.9512845324485375
+heating_oil_spot_L0,jet_fuel_spot_L0,0.9344492931185786
+cpi_services_less_energy_L1,sticky_cpi_L1,0.928753379588614
+empire_prices_paid_L0,philly_prices_paid_L0,0.9124320773910077
+cpi_rent_L1,cpi_oer_L1,0.9113877389849891

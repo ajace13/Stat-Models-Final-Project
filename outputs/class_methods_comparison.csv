@@ -1,0 +1,21 @@
+,Forward (the model),Backward,Best subset (AIC),times_selected,|corr with target|
+retail_gasoline_L0,True,True,True,3,0.7770616587601656
+breakeven_5y_L0,True,True,True,3,0.7027309493128451
+cpi_airline_fares_L1,True,True,True,3,0.3607052205592362
+usd_broad_index_L0,True,True,True,3,0.31368270848201657
+ppi_airline_passenger_L1,True,True,True,3,0.07574501878301625
+trimmed_mean_cpi_L1,True,False,True,2,0.4958869388275411
+empire_prices_paid_L0,False,True,True,2,0.47720186576066087
+breakeven_5y_change_L0,False,True,True,2,0.4427348453531874
+cpi_core_L1,False,True,True,2,0.4417718179628262
+cpi_services_less_energy_L1,False,True,True,2,0.3476402199701209
+cpi_core_goods_L1,False,True,True,2,0.34134338275088866
+ppi_farm_products_L1,True,False,True,2,0.27451200467338244
+ahe_leisure_hospitality_L1,False,True,True,2,0.13243488969656292
+cpi_tuition_L1,False,True,True,2,0.0212127027051032
+jet_fuel_spot_L0,False,True,False,1,0.5937810531231891
+cpi_headline_L1,False,True,False,1,0.5611799386538708
+cpi_gasoline_L1,False,True,False,1,0.36017709503903356
+retail_sales_L1,False,True,False,1,0.25756248870003084
+cpi_oer_L1,False,True,False,1,0.2524546588954017
+ppi_consumer_foods_L1,False,True,False,1,0.19286415853373703
